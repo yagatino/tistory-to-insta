@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="블로그→인스타">
+<title>블로그 → 인스타 슬라이드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<style>
+/* VOICE: 조용한 작업 도구. 설명은 짧게, 결과물이 주인공.
+   IDEA: 긴 블로그 글을 재단하는 재단대 — 긴 종이 띠, 자를 선, 잘린 카드.
+   PICTURE: 업로드 칸 → 긴 글 띠(시작·끝 표시) → 잘린 4:5 카드 넘겨보기.
+   COLOUR and TYPE: 흰 바탕과 먹색, 재단선 한 가지 강조색(#e0245e). Pretendard 네 가지 크기.
+   LAYOUT: 휴대폰 한 열(최대 600px), 단계별 카드가 아래로 이어짐. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#121316);--card:light-dark(#ffffff,#1c1d21);--ink:light-dark(#15171c,#eceef2);--sub:light-dark(#62656d,#9da1aa);--line:light-dark(#e3e3e0,#2c2e34);--acc:#e0245e;--acc-soft:light-dark(#fde7ee,#3a1622)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;overflow-x:clip;padding:max(18px,env(safe-area-inset-top)) 14px 60px}
+.wrap{max-width:600px;margin:0 auto}
+h1{font-size:26px;line-height:1.15;margin:4px 2px 4px;letter-spacing:-.02em}
+.lead{color:var(--sub);margin:0 2px 18px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 10px}
+.small{font-size:13px;color:var(--sub)}
+button,.btn{font:inherit;font-size:16px;font-weight:650;border:0;border-radius:12px;min-height:46px;padding:10px 16px;background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.45}
+button:focus-visible,input:focus-visible,textarea:focus-visible,label.drop:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+input[type=text],input[type=url],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>블로그 글 → 인스타 슬라이드</h1>
+<p class="lead">블로그 글을 PDF로 저장해 넣으면, 사진과 글줄이 잘리지 않게 1080px 인스타그램 카드로 나눠 드립니다. 모든 처리는 이 휴대폰 안에서만 이루어집니다.</p>
+
+<style>
+label.drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:26px 16px;text-align:center;cursor:pointer;background:var(--bg)}
+label.drop.over{border-color:var(--acc);background:var(--acc-soft)}
+label.drop strong{display:block;font-size:18px;margin-bottom:4px}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+.how{margin-top:12px}
+.how summary{cursor:pointer;font-weight:650;font-size:15px;min-height:44px;display:flex;align-items:center}
+.how ol{margin:4px 0 6px;padding-left:20px;font-size:15px}
+.how li{margin:3px 0}
+#prog{margin-top:12px;font-size:14px;color:var(--sub);min-height:20px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+</style>
+<section class="card" id="step1">
+  <h2>1. 글 PDF 넣기</h2>
+  <label class="drop" id="drop">
+    <input type="file" id="file" accept="application/pdf,image/png,image/jpeg">
+    <strong id="fname">여기를 눌러 PDF 선택</strong>
+    <span class="small">PDF 또는 긴 캡처 이미지(PNG·JPG)</span>
+  </label>
+  <details class="how">
+    <summary>아이폰에서 블로그 글을 PDF로 만드는 법</summary>
+    <ol>
+      <li>사파리에서 티스토리 글을 열고, 주소창 왼쪽 <b>가가 → 읽기 프로그램 보기</b>를 누릅니다. 광고·메뉴·댓글이 빠집니다.</li>
+      <li>스크린샷을 찍고(측면 버튼 + 음량 올리기), 왼쪽 아래 미리보기를 누릅니다.</li>
+      <li>위쪽에서 <b>전체 페이지</b>를 고르고 <b>완료 → PDF를 파일에 저장</b>.</li>
+      <li>이 화면에서 방금 저장한 PDF를 고릅니다.</li>
+    </ol>
+    <p class="small">전체 페이지 PDF는 페이지 구분 없이 한 장이라 가장 깔끔합니다. 컴퓨터에서 인쇄해 만든 여러 쪽 PDF도 되지만, 쪽이 바뀌는 자리에서 사진이 나뉘어 있을 수 있습니다.</p>
+  </details>
+  <div id="prog"></div>
+  <div class="bar" id="bar"><i></i></div>
+</section>
+
+<style>
+.seg{display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap}
+.seg button{flex:1;min-width:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#strip{position:relative;max-height:62vh;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:crosshair;touch-action:pan-y}
+#thumbs canvas{display:block;width:100%;height:auto}
+.shade{position:absolute;left:0;right:0;background:rgba(20,20,24,.55);pointer-events:none}
+.cut{position:absolute;left:0;right:0;height:0;border-top:2px solid var(--acc);pointer-events:none}
+.cut span{position:absolute;right:4px;top:-24px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;padding:2px 7px;border-radius:6px}
+.cut.end span{top:2px}
+.guide{position:absolute;left:0;right:0;border-top:1px dashed rgba(224,36,94,.7);pointer-events:none}
+.opts{display:grid;gap:12px;margin-top:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.row label{font-weight:600;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;min-height:36px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+#make{width:100%;margin-top:16px;background:var(--acc);color:#fff}
+</style>
+<section class="card" id="step2" hidden>
+  <h2>2. 올릴 부분 고르고 자르기</h2>
+  <p class="small" style="margin:0 0 8px">자동으로 제목부터 본문 끝까지 골랐습니다. 바꾸려면 아래 버튼을 고른 뒤 긴 글 그림에서 원하는 위치를 누르세요. 점선은 예상 재단선입니다.</p>
+  <div class="seg" role="group" aria-label="표시할 지점">
+    <button type="button" id="modeS" aria-pressed="true">시작 지점</button>
+    <button type="button" id="modeE" aria-pressed="false">끝 지점</button>
+    <button type="button" id="auto" class="ghost" style="flex:0 0 auto">자동</button>
+  </div>
+  <div id="strip"><div id="thumbs"></div><div class="shade" id="shT"></div><div class="shade" id="shB"></div><div id="guides"></div><div class="cut" id="cutS"><span>시작</span></div><div class="cut end" id="cutE"><span>끝</span></div></div>
+  <div class="opts">
+    <div>
+      <div class="row"><label>비율</label><span class="small" id="ratioTxt"></span></div>
+      <div class="seg" role="group" aria-label="비율" id="ratios">
+        <button type="button" data-h="1350" aria-pressed="true">4:5</button>
+        <button type="button" data-h="1440" aria-pressed="false">3:4</button>
+        <button type="button" data-h="1080" aria-pressed="false">1:1</button>
+      </div>
+    </div>
+    <div>
+      <div class="row"><label for="size">글자 크기</label><span class="small" id="sizeTxt">보통</span></div>
+      <input type="range" id="size" min="0" max="4" step="1" value="2">
+    </div>
+    <label class="chk"><input type="checkbox" id="num"> 카드 아래에 쪽 번호(1/6) 넣기</label>
+    <label class="chk" id="hfWrap" hidden><input type="checkbox" id="hf" checked> 쪽마다 머리말·꼬리말(날짜·주소·쪽수) 지우기</label>
+  </div>
+  <button type="button" id="make">슬라이드 만들기</button>
+</section>
+
+<style>
+.deck{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.deck figure{flex:0 0 84%;margin:0;scroll-snap-align:center}
+.deck img{width:100%;display:block;border-radius:6px;border:1px solid var(--line);background:#fff;-webkit-touch-callout:default}
+.deck figcaption{font-size:13px;color:var(--sub);text-align:center;margin-top:4px}
+.nav{display:flex;gap:8px;margin-top:8px}
+.nav button{flex:1}
+#saveAll{width:100%;margin-top:12px;background:var(--acc);color:#fff}
+#saveMsg{font-size:14px;color:var(--sub);margin-top:8px;min-height:1em}
+.dl{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;font-size:14px}
+.dl a{color:var(--acc)}
+textarea{min-height:190px;line-height:1.55;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:10px}
+#copy{width:100%;margin-top:10px}
+</style>
+<section class="card" id="step3" hidden>
+  <h2>3. 슬라이드 저장</h2>
+  <div class="deck" id="deck" tabindex="0" aria-label="만든 슬라이드"></div>
+  <div class="nav"><button type="button" class="ghost" id="prev">이전</button><button type="button" class="ghost" id="next">다음</button></div>
+  <button type="button" id="saveAll">사진 앱에 모두 저장</button>
+  <div id="saveMsg"></div>
+  <div class="dl" id="dl"></div>
+</section>
+
+<section class="card" id="step4" hidden>
+  <h2>4. 캡션</h2>
+  <div class="two">
+    <input type="url" id="link" placeholder="원문 링크 (선택)" aria-label="원문 링크">
+    <input type="text" id="tags" placeholder="해시태그 예: #먼북소리 #독서모임" aria-label="해시태그">
+  </div>
+  <textarea id="cap" aria-label="캡션"></textarea>
+  <p class="small" style="margin:6px 0 0">글 앞부분에서 자동으로 뽑은 초안입니다. 고쳐서 쓰세요. 인스타그램 본문 링크는 눌리지 않으니 프로필 링크를 함께 안내하면 좋습니다.</p>
+  <button type="button" id="copy">캡션 복사</button>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const OUT_W = 1080, STRIP = 1536, BAND = 32, TW = 360;
+const SIZES = [[104,'작게'],[80,'조금 작게'],[56,'보통'],[36,'조금 크게'],[18,'크게']];
+const S = { pages: [], sA: 1, bg: [255,255,255], segs: [], vH: 0, ink: null, lines: [], r0: 0, r1: 0, outH: 1350, mode: 's', files: [], urls: [], capAuto: '', capTail: '' };
+
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+const prog = (t, f) => { $('#prog').textContent = t; const b = $('#bar'); b.style.display = f == null ? 'none' : 'block'; if (f != null) b.firstElementChild.style.width = Math.round(f * 100) + '%'; };
+const tick = () => new Promise(r => setTimeout(r, 0));
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
+
+/* ---------- 원본 그리기: (u,v) 원본 단위 → (u*k+tx, v*k+ty) 픽셀 ---------- */
+async function draw(src, ctx, k, tx, ty) {
+  if (src.kind === 'pdf') {
+    await src.page.render({ canvasContext: ctx, viewport: src.page.getViewport({ scale: k }), transform: [1, 0, 0, 1, tx, ty] }).promise;
+  } else {
+    ctx.setTransform(k, 0, 0, k, tx, ty); ctx.drawImage(src.img, 0, 0); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+}
+
+/* ---------- 파일 읽기 ---------- */
+async function load(file) {
+  S.pages = []; S.lines = [];
+  $('#step2').hidden = $('#step3').hidden = $('#step4').hidden = true;
+  $('#fname').textContent = file.name;
+  prog('파일 여는 중…', 0.02); await tick();
+  if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
+    const doc = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false, disableFontFace: true, cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/', cMapPacked: true }).promise;
+    for (let i = 1; i <= doc.numPages; i++) {
+      const page = await doc.getPage(i), vp = page.getViewport({ scale: 1 });
+      S.pages.push({ kind: 'pdf', page, w: vp.width, h: vp.height, vp });
+    }
+  } else {
+    const img = new Image(); img.src = URL.createObjectURL(file); await img.decode();
+    S.pages.push({ kind: 'img', img, w: img.naturalWidth, h: img.naturalHeight });
+  }
+  S.sA = OUT_W / Math.max(...S.pages.map(p => p.w));
+  await analyse();
+  await readText();
+  buildVirtual();
+  autoRange();
+  $('#hfWrap').hidden = S.pages.length < 2;
+  $('#step2').hidden = false;
+  prog(`${S.pages.length === 1 ? '한 장짜리' : S.pages.length + '쪽'} 글을 읽었습니다. 범위를 확인하고 슬라이드를 만드세요.`);
+  $('#step2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ---------- 픽셀 분석: 줄마다 '글·사진이 있는지' 세기 ---------- */
+async function analyse() {
+  const total = S.pages.reduce((a, p) => a + p.h * S.sA, 0); let done = 0, bgSet = false;
+  for (const [pi, p] of S.pages.entries()) {
+    const W = Math.ceil(p.w * S.sA), H = Math.ceil(p.h * S.sA);
+    p.W = W; p.H = H; p.ink = new Uint16Array(H); p.sig = new Map(); p.cols = new Uint16Array(Math.ceil(H / BAND) * W);
+    p.thumb = mk(TW, H * TW / OUT_W);
+    const tctx = p.thumb.getContext('2d'); tctx.fillStyle = '#fff'; tctx.fillRect(0, 0, p.thumb.width, p.thumb.height);
+    const cv = mk(W, STRIP), ctx = cv.getContext('2d', { willReadFrequently: true });
+    for (let y0 = 0; y0 < H; y0 += STRIP) {
+      const sh = Math.min(STRIP, H - y0);
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, STRIP);
+      await draw(p, ctx, S.sA, 0, -y0);
+      const d = ctx.getImageData(0, 0, W, sh).data;
+      if (!bgSet) { S.bg = modeColor(d); bgSet = true; }
+      const [br, bgc, bb] = S.bg;
+      for (let y = 0; y < sh; y++) {
+        let n = 0; const band = ((y0 + y) / BAND | 0) * W, o = y * W * 4, Y = y0 + y;
+        const sg = (Y < H * 0.07 || Y > H * 0.93) ? new Uint8Array(108) : null;
+        for (let x = 0; x < W; x++) {
+          const i = o + x * 4;
+          if (Math.abs(d[i] - br) > 28 || Math.abs(d[i + 1] - bgc) > 28 || Math.abs(d[i + 2] - bb) > 28) { n++; p.cols[band + x]++; if (sg) sg[x * 108 / W | 0] = 1; }
+        }
+        if (sg && n) p.sig.set(Y, sg);
+        p.ink[y0 + y] = n;
+      }
+      tctx.drawImage(cv, 0, 0, W, sh, 0, y0 * TW / OUT_W, W * TW / OUT_W, sh * TW / OUT_W);
+      done += sh; prog(`${S.pages.length > 1 ? (pi + 1) + '쪽 ' : ''}글과 사진 위치 살펴보는 중…`, 0.05 + 0.75 * done / total);
+      await tick();
+    }
+  }
+}
+function modeColor(d) {
+  const h = new Map(); let best = 0, px = [255, 255, 255];
+  for (let i = 0; i < d.length; i += 4 * 7) { const k = d[i] << 16 | d[i + 1] << 8 | d[i + 2]; const v = (h.get(k) || 0) + 1; h.set(k, v); if (v > best) { best = v; px = [d[i], d[i + 1], d[i + 2]]; } }
+  return px;
+}
+
+/* ---------- 쪽을 이어 붙인 '가상의 긴 띠' 만들기 ---------- */
+function runs(ink, a, b, join) { const r = []; let s = -1, last = -1; for (let y = a; y < b; y++) { if (ink[y] > 1) { if (s < 0) s = y; else if (y - last > join) { r.push([s, last + 1]); s = y; } last = y; } } if (s >= 0) r.push([s, last + 1]); return r; }
+function buildVirtual() {
+  const multi = S.pages.length > 1, hf = $('#hf').checked; S.segs = []; let v = 0;
+  // 머리말·꼬리말: 여러 쪽에서 같은 높이에 되풀이되는 작은 줄만 지운다
+  const R = S.pages.map(p => runs(p.ink, 0, p.H, 6));
+  const small = (r, p) => r[1] - r[0] < p.H * 0.03;
+  const sigOf = (p, x) => { const g = new Uint8Array(108); for (let y = x[0]; y < x[1]; y++) { const s = p.sig.get(y); if (s) for (let j = 0; j < 108; j++) g[j] |= s[j]; } return g; };
+  const sim = (a, b) => { let i = 0, u = 0; for (let j = 0; j < 108; j++) { i += a[j] & b[j]; u += a[j] | b[j]; } return u ? i / u : 0; };
+  // 같은 높이 + 같은 모양(날짜·주소처럼 똑같은 글)이 여러 쪽에 되풀이될 때만 머리말·꼬리말로 본다
+  const repeated = (pick) => {
+    const c = S.pages.map((p, i) => { const x = pick(R[i], p); return x ? { x, p, g: sigOf(p, x) } : null; });
+    return c.map(a => a && c.filter(b => b && Math.abs(b.x[0] / b.p.H - a.x[0] / a.p.H) < 0.006 && sim(a.g, b.g) > 0.7).length >= Math.max(2, S.pages.length * 0.6) ? a.x : null);
+  };
+  const tops = repeated((r, p) => { const x = r.find(x => x[0] < p.H * 0.06); return x && small(x, p) && x[1] <= p.H * 0.07 ? x : null; });
+  const bots = repeated((r, p) => { const x = [...r].reverse().find(x => x[1] > p.H * 0.94); return x && small(x, p) && x[0] >= p.H * 0.93 ? x : null; });
+  for (const [i, p] of S.pages.entries()) {
+    let a = 0, b = p.H;
+    if (multi) {
+      let r = R[i];
+      if (hf) r = r.filter(x => x !== tops[i] && x !== bots[i]);
+      if (!r.length) continue;
+      a = Math.max(0, r[0][0] - 10); b = Math.min(p.H, r.at(-1)[1] + 10);
+    }
+    S.segs.push({ p, y0: a, y1: b, v0: v }); v += b - a;
+  }
+  S.vH = v; S.ink = new Uint16Array(v);
+  for (const s of S.segs) S.ink.set(s.p.ink.subarray(s.y0, s.y1), s.v0);
+  // 미리보기 띠
+  const box = $('#thumbs'); box.innerHTML = ''; const k = TW / OUT_W;
+  for (const s of S.segs) for (let y = s.y0; y < s.y1; y += 3000) {
+    const h = Math.min(3000, s.y1 - y), c = mk(TW, h * k);
+    c.getContext('2d').drawImage(s.p.thumb, 0, y * k, TW, h * k, 0, 0, TW, h * k); box.appendChild(c);
+  }
+  for (const l of S.lines) l.v = toV(l.p, l.top);
+}
+function toV(p, y) { y = Math.round(y); for (const s of S.segs) if (s.p === p && y >= s.y0 && y < s.y1) return s.v0 + y - s.y0; return -1; }
+
+/* ---------- PDF 글자 읽기(범위 자동 선택·캡션용) ---------- */
+async function readText() {
+  S.lines = [];
+  for (const p of S.pages) {
+    if (p.kind !== 'pdf') continue;
+    const tc = await p.page.getTextContent(), items = [];
+    for (const it of tc.items) {
+      if (!it.str || !it.str.trim()) continue;
+      const t = pdfjsLib.Util.transform(p.vp.transform, it.transform), fh = Math.hypot(t[2], t[3]);
+      items.push({ x: t[4], base: t[5], fh, w: it.width, str: it.str });
+    }
+    items.sort((a, b) => a.base - b.base || a.x - b.x);
+    let cur = null;
+    for (const it of items) {
+      if (cur && Math.abs(it.base - cur.base) < cur.fh * 0.45) {
+        cur.parts.push(it); cur.fh = Math.max(cur.fh, it.fh);
+      } else { cur = { p, base: it.base, fh: it.fh, parts: [it] }; S.lines.push(cur); }
+    }
+  }
+  for (const l of S.lines) {
+    l.parts.sort((a, b) => a.x - b.x); let s = '', end = null;
+    for (const it of l.parts) { if (end != null && it.x - end > it.fh * 0.18 && !s.endsWith(' ')) s += ' '; s += it.str; end = it.x + it.w; }
+    l.text = s.replace(/\s+/g, ' ').trim(); l.top = Math.max(0, (l.base - l.fh) * S.sA); l.bot = (l.base + l.fh * 0.3) * S.sA;
+    delete l.parts;
+  }
+}
+
+/* ---------- 자동 범위: 제목부터 '공감·댓글' 앞까지 ---------- */
+const FOOT = /^(♡|♥|❤)?\s*(공감|저작자표시|구독하기|댓글(\s*\d+)?$|태그$|TAG$|Comments?$|.*카테고리의 다른 ?글)/i;
+function autoRange() {
+  S.r0 = 0; S.r1 = S.vH;
+  const L = S.lines.filter(l => l.v >= 0).sort((a, b) => a.v - b.v);
+  if (L.length) {
+    const early = L.filter(l => l.v < S.vH * 0.4 && l.text.length >= 2);
+    const title = early.reduce((m, l) => (!m || l.fh > m.fh * 1.05 ? l : m), null);
+    if (title) S.r0 = Math.max(0, title.v - 8);
+    const foot = L.find(l => l.v > S.r0 + 50 && l.text.length < 30 && FOOT.test(l.text));
+    if (foot) S.r1 = foot.v;
+  }
+  S.r0 = Math.round(S.r0); S.r1 = Math.round(S.r1);
+  S.r0 = firstInk(S.r0, S.r1); S.r1 = Math.min(S.vH, lastInk(S.r0, S.r1) + 1);
+  paintRange(); makeCaption();
+  const st = $('#strip'); requestAnimationFrame(() => { st.scrollTop = Math.max(0, S.r0 * stripScale() - 20); });
+}
+function firstInk(a, b) { for (let y = a; y < b; y++) if (S.ink[y] > 1) return y; return a; }
+function lastInk(a, b) { for (let y = b - 1; y >= a; y--) if (S.ink[y] > 1) return y; return b - 1; }
+const stripScale = () => ($('#thumbs').getBoundingClientRect().height || 1) / S.vH;
+
+function paintRange() {
+  const k = stripScale();
+  $('#shT').style.cssText = `top:0;height:${S.r0 * k}px`;
+  $('#shB').style.cssText = `top:${S.r1 * k}px;height:${Math.max(0, (S.vH - S.r1) * k)}px`;
+  $('#cutS').style.top = S.r0 * k + 'px'; $('#cutE').style.top = S.r1 * k + 'px';
+  const L = layout(); $('#guides').innerHTML = L.slides.slice(0, -1).map(s => `<div class="guide" style="top:${s.e * k}px"></div>`).join('');
+  $('#make').textContent = `슬라이드 ${L.slides.length}장 만들기`;
+  $('#ratioTxt').textContent = `${OUT_W}×${S.outH}px`;
+}
+
+/* ---------- 자를 위치 계산 ---------- */
+function layout() {
+  const r0 = S.r0, r1 = S.r1, ink = S.ink;
+  // 가로: 고른 범위에서 글·사진이 있는 폭
+  let cx0 = 1e9, cx1 = -1;
+  for (const s of S.segs) {
+    const a = Math.max(r0, s.v0), b = Math.min(r1, s.v0 + s.y1 - s.y0); if (a >= b) continue;
+    const W = s.p.W, sum = new Uint32Array(W);
+    for (let bd = (s.y0 + a - s.v0) / BAND | 0; bd <= (s.y0 + b - s.v0 - 1) / BAND; bd++) for (let x = 0; x < W; x++) sum[x] += s.p.cols[bd * W + x];
+    const thr = Math.max(2, (b - a) * 0.0015);
+    for (let x = 0; x < W; x++) if (sum[x] > thr) { cx0 = Math.min(cx0, x); cx1 = Math.max(cx1, x + 1); }
+  }
+  if (cx1 < 0) { cx0 = 0; cx1 = OUT_W; }
+  const cw = cx1 - cx0, padX = SIZES[$('#size').value][0];
+  const f = Math.min(3, (OUT_W - 2 * padX) / cw);
+  // 줄 간격 → 위아래 여백 = 본문 한 줄
+  const R = runs(ink, r0, r1, 1), d = [];
+  for (let i = 0; i + 1 < R.length; i++) { const h = R[i][1] - R[i][0], dd = R[i + 1][0] - R[i][0]; if (h > 6 && h < 140 && dd < h * 3) d.push(dd); }
+  d.sort((a, b) => a - b);
+  const pitch = d.length ? d[d.length >> 1] : 60;
+  const padY = Math.round(Math.max(40, Math.min(130, pitch * f)));
+  const Hav = (S.outH - 2 * padY) / f;
+  // 빈 줄(자를 수 있는 곳)
+  const gaps = []; let s = -1;
+  for (let y = r0; y <= r1; y++) {
+    const blank = y < r1 && ink[y] <= 1;
+    if (blank && s < 0) s = y;
+    if (!blank && s >= 0) {
+      const len = y - s, dense = s > 0 && ink[s - 1] > cw * 0.4 && y < r1 && ink[y] > cw * 0.4;
+      if (len >= 2 && (!dense || len >= 14)) gaps.push({ s, e: y, len });
+      s = -1;
+    }
+  }
+  const slides = []; const last = lastInk(r0, r1) + 1; let y = firstInk(r0, r1), guard = 0;
+  while (y < last && guard++ < 500) {
+    const lim = y + Hav;
+    if (last <= lim) { slides.push({ s: y, e: last }); break; }
+    const cand = gaps.filter(g => g.s > y && g.s <= lim);
+    let pick = null;
+    const win = cand.filter(g => g.s >= y + Hav * 0.8);
+    if (win.length) pick = win.reduce((a, b) => (b.len >= a.len ? b : a));
+    else { const ok = cand.filter(g => g.s >= y + Hav * 0.15); if (ok.length) pick = ok.at(-1); }
+    if (pick) { slides.push({ s: y, e: pick.s }); y = pick.e; continue; }
+    const nx = gaps.find(g => g.s > lim), end = nx ? nx.s : last;
+    if (end - y <= Hav * 1.6) { slides.push({ s: y, e: end, fit: true }); y = nx ? nx.e : last; }
+    else if (cand.length) { pick = cand.at(-1); slides.push({ s: y, e: pick.s }); y = pick.e; }
+    else { const e = Math.floor(lim); slides.push({ s: y, e, hard: true }); y = e; }
+  }
+  return { slides, cx0, cw, f, padY };
+}
+
+/* ---------- 슬라이드 그리기 ---------- */
+async function render() {
+  const L = layout(), n = L.slides.length; S.urls.forEach(u => URL.revokeObjectURL(u)); S.urls = []; S.files = [];
+  $('#make').disabled = true; const deck = $('#deck'); deck.innerHTML = ''; $('#dl').innerHTML = '';
+  const bgc = `rgb(${S.bg.join(',')})`, lum = S.bg[0] * .3 + S.bg[1] * .59 + S.bg[2] * .11;
+  for (const [i, sl] of L.slides.entries()) {
+    prog(`슬라이드 그리는 중 (${i + 1}/${n})`, (i + 1) / n);
+    const c = mk(OUT_W, S.outH), ctx = c.getContext('2d'); ctx.fillStyle = bgc; ctx.fillRect(0, 0, OUT_W, S.outH);
+    const fs = Math.min(L.f, (S.outH - 2 * L.padY) / (sl.e - sl.s)), dx = Math.round((OUT_W - L.cw * fs) / 2);
+    for (const sg of S.segs) {
+      const a = Math.max(sl.s, sg.v0), b = Math.min(sl.e, sg.v0 + sg.y1 - sg.y0); if (a >= b) continue;
+      const pr0 = sg.y0 + a - sg.v0, t = mk(L.cw * fs, (b - a) * fs), tc = t.getContext('2d');
+      tc.fillStyle = bgc; tc.fillRect(0, 0, t.width, t.height);
+      await draw(sg.p, tc, S.sA * fs, -L.cx0 * fs, -pr0 * fs);
+      ctx.drawImage(t, dx, Math.round(L.padY + (a - sl.s) * fs));
+    }
+    if ($('#num').checked) {
+      ctx.fillStyle = lum > 128 ? 'rgba(0,0,0,.38)' : 'rgba(255,255,255,.45)'; ctx.font = '600 26px Pretendard, -apple-system, sans-serif';
+      ctx.textAlign = 'right'; ctx.fillText(`${i + 1}/${n}`, OUT_W - 40, S.outH - Math.max(18, L.padY / 2 - 9));
+    }
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    const name = `slide_${String(i + 1).padStart(2, '0')}.png`, url = URL.createObjectURL(blob);
+    S.files.push(new File([blob], name, { type: 'image/png' })); S.urls.push(url);
+    const fig = document.createElement('figure'); fig.innerHTML = `<img alt="슬라이드 ${i + 1}"><figcaption>${i + 1} / ${n}</figcaption>`; fig.querySelector('img').src = url; deck.appendChild(fig);
+    $('#dl').appendChild(saveLink(name, url, blob));
+    await tick();
+  }
+  $('#make').disabled = false; $('#step3').hidden = false; $('#step4').hidden = false;
+  $('#saveMsg').textContent = '';
+  prog(`완료: 슬라이드 ${n}장`);
+  $('#step3').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// claude.ai 안에서는 다운로드 기능을, 일반 웹(GitHub Pages)에서는 보통 링크를 쓴다
+let DL = null;
+try { if (window.claude && claude.use) claude.use('downloads').then(d => { DL = d; }).catch(() => {}); } catch (e) {}
+function saveLink(name, url, blob) {
+  const a = document.createElement('a'); a.href = url; a.download = name; a.textContent = name;
+  a.addEventListener('click', async e => {
+    if (!DL) return; e.preventDefault();
+    try { await DL.save({ filename: name, data: blob }); } catch (er) { if (er && er.code !== 'declined') $('#saveMsg').textContent = '저장하지 못했습니다: ' + (er.message || er.code || er); }
+  });
+  return a;
+}
+
+/* ---------- 캡션 ---------- */
+function makeCaption() {
+  const L = S.lines.filter(l => l.v >= S.r0 - l.fh * S.sA && l.v < S.r1).sort((a, b) => a.v - b.v);
+  const paras = []; let cur = null;
+  for (const l of L) {
+    if (cur && l.v - cur.lastV < cur.fh * 2.2 * S.sA && Math.abs(l.fh - cur.fh) < cur.fh * 0.15) { cur.text += ' ' + l.text; cur.lastV = l.v; }
+    else { cur = { text: l.text, fh: l.fh, lastV: l.v }; paras.push(cur); }
+  }
+  let body = '';
+  if (paras.length) {
+    const fhs = paras.map(p => p.fh).sort((a, b) => a - b), med = fhs[fhs.length >> 1];
+    const title = paras[0].fh > med * 1.25 ? paras[0].text : '';
+    const sents = [];
+    for (const p of paras) {
+      if (p.text === title || Math.abs(p.fh - med) > med * 0.15 || p.text.length < 25 || /^[•·\-–\d]/.test(p.text)) continue;
+      for (const s of p.text.split(/(?<=[.!?。])\s+/)) if (s.trim().length > 8) sents.push(s.trim());
+      if (sents.length >= 3) break;
+    }
+    body = [title, sents.slice(0, 3).join(' ')].filter(Boolean).join('\n\n');
+  }
+  const cap = $('#cap'); const tail = capTail();
+  if (!cap.value || cap.value === S.capAuto + S.capTail) cap.value = body + tail;
+  S.capAuto = body; S.capTail = tail;
+}
+function capTail() {
+  const link = $('#link').value.trim(), tags = $('#tags').value.trim(); let t = '';
+  if (link) t += `\n\n전체 글: ${link}`; if (tags) t += `\n\n${tags}`; return t;
+}
+function updateTail() {
+  const cap = $('#cap'), nt = capTail();
+  if (S.capTail && cap.value.endsWith(S.capTail)) cap.value = cap.value.slice(0, cap.value.length - S.capTail.length) + nt;
+  else if (!S.capTail) cap.value = cap.value + nt;
+  S.capTail = nt;
+  try { localStorage.setItem('t2i-tags', $('#tags').value); } catch (e) {}
+}
+
+/* ---------- 이벤트 ---------- */
+const run = f => async (...a) => { try { await f(...a); } catch (e) { console.error(e); prog('문제가 생겼습니다: ' + (e && e.message || e)); $('#make').disabled = false; } };
+$('#file').addEventListener('change', run(e => e.target.files[0] && load(e.target.files[0])));
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', run(e => e.dataTransfer.files[0] && load(e.dataTransfer.files[0])));
+const setMode = m => { S.mode = m; $('#modeS').setAttribute('aria-pressed', m === 's'); $('#modeE').setAttribute('aria-pressed', m === 'e'); };
+$('#modeS').addEventListener('click', () => setMode('s'));
+$('#modeE').addEventListener('click', () => setMode('e'));
+$('#auto').addEventListener('click', () => autoRange());
+$('#strip').addEventListener('click', e => {
+  const r = $('#thumbs').getBoundingClientRect(), v = Math.round((e.clientY - r.top) / stripScale());
+  if (S.mode === 's') { S.r0 = Math.max(0, Math.min(v, S.r1 - 20)); setMode('e'); }
+  else { S.r1 = Math.min(S.vH, Math.max(v, S.r0 + 20)); }
+  paintRange(); makeCaption();
+});
+$('#ratios').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.outH = +b.dataset.h; for (const x of $('#ratios').children) x.setAttribute('aria-pressed', x === b); paintRange(); });
+$('#size').addEventListener('input', () => { $('#sizeTxt').textContent = SIZES[$('#size').value][1]; paintRange(); });
+$('#hf').addEventListener('change', () => { buildVirtual(); autoRange(); });
+$('#make').addEventListener('click', run(render));
+window.addEventListener('resize', () => { if (S.vH) paintRange(); });
+const go = d => { const deck = $('#deck'), w = deck.firstElementChild ? deck.firstElementChild.getBoundingClientRect().width + 10 : 0; deck.scrollBy({ left: d * w, behavior: 'smooth' }); };
+$('#prev').addEventListener('click', () => go(-1)); $('#next').addEventListener('click', () => go(1));
+$('#deck').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); });
+$('#saveAll').addEventListener('click', async () => {
+  const msg = $('#saveMsg');
+  try {
+    if (navigator.canShare && navigator.canShare({ files: S.files })) { await navigator.share({ files: S.files }); msg.textContent = '공유 시트에서 "이미지 저장"을 누르면 사진 앱에 들어갑니다.'; }
+    else throw new Error('no-share');
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    msg.textContent = '여기서는 한 번에 저장할 수 없습니다. 아래 파일 이름을 하나씩 눌러 저장하거나, 위 슬라이드를 길게 눌러 "사진 앱에 저장"하세요. GitHub Pages 주소로 열면 한 번에 저장됩니다.';
+  }
+});
+$('#copy').addEventListener('click', async () => {
+  const b = $('#copy');
+  try { await navigator.clipboard.writeText($('#cap').value); b.textContent = '복사했습니다'; }
+  catch (e) { $('#cap').select(); b.textContent = '선택됨: 직접 복사하세요'; }
+  setTimeout(() => b.textContent = '캡션 복사', 2200);
+});
+$('#link').addEventListener('input', updateTail); $('#tags').addEventListener('input', updateTail);
+try { $('#tags').value = localStorage.getItem('t2i-tags') || ''; } catch (e) {}
+if (!window.pdfjsLib) prog('PDF 도구를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침하세요.');
+}
+</script>
+</body>
+</html>
